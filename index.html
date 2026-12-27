@@ -1,0 +1,85 @@
+ 
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Botanical Editor Test</title>
+<style>
+body{font:16px system-ui;background:#f4f0e8;color:#292923;margin:24px}
+main{max-width:900px;margin:auto}
+canvas{width:100%;height:auto;box-shadow:0 4px 20px #0002;margin-top:24px}
+label{display:block;margin:12px 0}
+input,select,button{box-sizing:border-box;width:100%;padding:12px;font:inherit}
+button{background:#394d42;color:white;border:0;margin-top:12px}
+</style>
+<main>
+<h1>Print To Wall Editions</h1>
+<p>Technical prototype — test artwork.</p>
+<label>Title<input id="title" value="Our Family Garden" maxlength="60"></label>
+<label>Names<input id="names" value="Emma, Oliver, Sophie"></label>
+<label>Flower<select id="flower"><option>Daisy</option><option>Rose</option><option>Violet</option></select></label>
+<label>Background<select id="bg"><option value="#f5f0e6">Ivory</option><option value="#bac4af">Sage</option><option value="#d5b4b0">Rose</option></select></label>
+<label>Message<input id="message" value="Where love grows"></label>
+<button id="download">Download A3 PNG</button>
+<canvas id="art" width="3508" height="4961"></canvas>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const c=$('art'),g=c.getContext('2d');
+function text(s,x,y,size,max){
+g.font=size+'px Georgia';
+g.textAlign='center';
+g.fillStyle='#39453b';
+g.fillText(s,x,y,max);
+}
+function draw(){
+g.fillStyle=$('bg').value;
+g.fillRect(0,0,c.width,c.height);
+text($('title').value,1754,650,210,3100);
+let names=$('names').value.split(',').map(x=>x.trim()).filter(Boolean).slice(0,12);
+let rows=Math.ceil(names.length/4);
+names.forEach((n,i)=>{
+let count=Math.min(4,names.length-Math.floor(i/4)*4);
+let x=1754+(i%4-(count-1)/2)*760;
+let y=1450+Math.floor(i/4)*850+(3-rows)*350;
+g.strokeStyle='#718064';
+g.lineWidth=14;
+g.beginPath();
+g.moveTo(x,y+450);
+g.quadraticCurveTo(x-70,y+230,x,y);
+g.stroke();
+let color={Daisy:'#fffdf4',Rose:'#b35b76',Violet:'#8876a5'}[$('flower').value];
+for(let j=0;j<8;j++){
+g.save();
+g.translate(x,y);
+g.rotate(j*Math.PI/4);
+g.fillStyle=color;
+g.beginPath();
+g.ellipse(0,-95,45,105,0,0,Math.PI*2);
+g.fill();
+g.restore();
+}
+g.fillStyle='#b79a52';
+g.beginPath();
+g.arc(x,y,55,0,Math.PI*2);
+g.fill();
+text(n,x,y+600,100,690);
+});
+text($('message').value,1754,4450,140,3100);
+}
+document.querySelectorAll('input,select').forEach(e=>{
+e.addEventListener('input',draw);
+e.addEventListener('change',draw);
+});
+$('download').onclick=()=>c.toBlob(b=>{
+let a=document.createElement('a');
+a.href=URL.createObjectURL(b);
+a.download='print-to-wall-A3.png';
+document.body.appendChild(a);
+a.click();
+a.remove();
+setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+},'image/png');
+draw();
+</script>
+</html>
